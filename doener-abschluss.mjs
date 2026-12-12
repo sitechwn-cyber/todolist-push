@@ -25,7 +25,7 @@ const deDatum = (tag) => tag.split("-").reverse().join(".");
 // Bericht wie in der App (buildReport): Bestellzeilen, Summen, "Verkaufte Artikel" mit Menge und Umsatz.
 export function berichtCsv(liste) {
   liste = liste.slice().sort((a, b) => Date.parse(a[1].zeit) - Date.parse(b[1].zeit));
-  const rows = [["Nummer", "Datum", "Uhrzeit", "Warteschlange", "Bestellart", "Name", "Mitarbeiter", "Artikel", "Notiz", "Gesamt (€)", "Status", "Bezahlt"]];
+  const rows = [["Nummer", "Datum", "Uhrzeit", "Warteschlange", "Bestellart", "Name", "Mitarbeiter", "Artikel", "Notiz", "Gesamt (€)", "Status", "Bezahlt", "Zahlart"]];
   for (const [, o] of liste) {
     const artikelText = (o.items || []).map((i) => `${i.menge}x ${i.art}${i.groesse ? ` (${i.groesse})` : ""}${(i.options && i.options.length) ? " +" + i.options.map((op) => op.name).join("+") : ""}`).join(" | ");
     const z = new Date(o.zeit);
@@ -33,6 +33,7 @@ export function berichtCsv(liste) {
       o.nummer, deDatum(tagVon(z)), z.toLocaleTimeString("de-DE", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }),
       o.kunde, o.bestellart === "mitnehmen" ? "Mitnehmen" : "Vor Ort", o.name || "", o.mitarbeiter || "", artikelText, o.notiz || "",
       euro(zahl(o.gesamt)), o.status === "fertig" ? "fertig" : "offen", o.bezahlt ? "ja" : "nein",
+      !o.bezahlt ? "" : o.zahlart === "karte" ? "EC-Karte" : o.zahlart === "bar" ? "Bar" : "ohne Angabe",
     ]);
   }
   const summe = (l) => l.reduce((s, [, o]) => s + zahl(o.gesamt), 0);
@@ -40,6 +41,13 @@ export function berichtCsv(liste) {
   rows.push([]);
   rows.push(["Gesamtumsatz", euro(summe(liste)) + " €"]);
   rows.push(["Kassiert", euro(kassiert) + " €"]);
+  // Zeilennamen wie in der App (buildReport) – die Archivliste der App liest "Kassiert bar" und "Kassiert EC-Karte".
+  const bar = summe(liste.filter(([, o]) => o.bezahlt && o.zahlart === "bar"));
+  const karte = summe(liste.filter(([, o]) => o.bezahlt && o.zahlart === "karte"));
+  const ohne = summe(liste.filter(([, o]) => o.bezahlt && o.zahlart !== "bar" && o.zahlart !== "karte"));
+  rows.push(["Kassiert bar", euro(bar) + " €"]);
+  rows.push(["Kassiert EC-Karte", euro(karte) + " €"]);
+  if (ohne) rows.push(["Kassiert ohne Angabe", euro(ohne) + " €"]);
   rows.push(["Offen", euro(summe(liste) - kassiert) + " €"]);
   rows.push(["Bestellungen gesamt", liste.length]);
   // Gleiche Produkte zusammenfassen: Menge und Einnahmen je Artikel (mit Größe)

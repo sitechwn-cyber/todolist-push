@@ -47,6 +47,10 @@ const ohneZeit = planeAbschluss({ orders: { x: { kunde: "ERKEKLER", gesamt: 5 },
 ok("Bestellung ohne Zeit wird nie gelöscht", ohneZeit.loeschen["orders/x"] === undefined && ohneZeit.zaehlerZuruecksetzen === false);
 ok("Bericht enthält deutsches Datum", berichtCsv([["a", o("2026-10-18T15:00:00Z", "ERKEKLER", 7)]]).includes("18.10.2026"));
 
+const z = berichtCsv([["a", o("2026-10-18T15:00:00Z", "ERKEKLER", 9, { bezahlt: true, zahlart: "bar" })], ["b", o("2026-10-18T15:01:00Z", "ERKEKLER", 10, { bezahlt: true, zahlart: "karte" })],
+  ["c", o("2026-10-18T15:02:00Z", "ERKEKLER", 7, { bezahlt: true })], ["d", o("2026-10-18T15:03:00Z", "ERKEKLER", 5)]]);
+ok("Zahlart getrennt: bar, EC-Karte, ohne Angabe, offen", ['"Kassiert";"26,00 €"', '"Kassiert bar";"9,00 €"', '"Kassiert EC-Karte";"10,00 €"', '"Kassiert ohne Angabe";"7,00 €"', '"Offen";"5,00 €"', '"ja";"EC-Karte"'].every((x) => z.includes(x)));
+
 console.log(R.join("\n"));
 console.log(R.some((x) => x.startsWith("FAIL")) ? "\nES GIBT FEHLER" : "\nALLE TESTS OK");
 process.exit(R.some((x) => x.startsWith("FAIL")) ? 1 : 0);
