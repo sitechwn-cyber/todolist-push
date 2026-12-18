@@ -92,6 +92,7 @@ const faelle = {
       const datumKey = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
       ${zeileMit("function addTage")}\n${zeileMit("const mailKey")}\n${stueck("function momentVon", "\n}")}\n}
       ${stueck("const ART = {", "};")}};\n${zeileMit("const kalHash")}\n${zeileMit("const sollImKalender")}
+      ${stueck("function kalErinnerungen", "function eventKoerper")}
       ${stueck("function eventKoerper", "\n}")}\n}
       return { mailKey, kalHash, sollImKalender, eventKoerper };`)();
     assert.equal(mailKey(" A.b@C.de "), app.mailKey(" A.b@C.de "));
