@@ -44,7 +44,7 @@ Das Skript läuft später hier in `Todolist-Push` (GitHub Actions, alle 15 Min.)
 1. GitHub → `sitechwn-cyber/todolist-push` → **Settings → Secrets and variables → Actions**.
 2. **New repository secret**, Name `GOOGLE_CALENDAR_SA`, Inhalt: der komplette Text der JSON-Datei.
 3. Zweites Secret `KINDER_KALENDER` mit den Kalender-IDs der Kinder (siehe Schritt 5), z. B.
-   `{"esma":"<adresse>","semih":"<adresse>","ensar":"<adresse>"}`.
+   `{"kind1":"<adresse>","kind2":"<adresse>","kind3":"<adresse>"}`.
 4. Die heruntergeladene JSON-Datei danach **löschen** (auch aus „Downloads“ und dem Papierkorb).
    Nie in einen Projektordner legen.
 
@@ -61,8 +61,8 @@ Ungeprüft: Laufen die Konten über **Family Link**, kann das Teilen eingeschrä
 
 ## Schritt 6: Test
 
-Ein kleines Testskript trägt einen Termin in einen Kinderkalender ein und löscht ihn wieder.
-Erscheint er auf dem Handy des Kindes, ist die Einrichtung fertig. (Skript noch zu schreiben.)
+GitHub → Actions → **Kalender-Test** → Run workflow (`kalender-test.mjs`): trägt je Kalender einen Termin ein und löscht ihn sofort.
+Im Protokoll muss bei jedem Kind „ok“ stehen (Reihenfolge wie in `KINDER_KALENDER`).
 
 ## Wenn der Schlüssel verloren geht
 

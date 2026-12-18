@@ -1,0 +1,22 @@
+name: Kalender-Test
+
+# Nur von Hand: prüft die Kalenderfreigaben der Kinder (siehe GOOGLE-CALENDAR-SETUP.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node kalender-test.mjs
+        env:
+          GOOGLE_CALENDAR_SA: ${{ secrets.GOOGLE_CALENDAR_SA }}
+          KINDER_KALENDER: ${{ secrets.KINDER_KALENDER }}
