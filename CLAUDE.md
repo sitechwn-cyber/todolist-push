@@ -110,3 +110,17 @@ Commit, Force-Push). Lesbar für den Browser unter
 `https://raw.githubusercontent.com/sitechwn-cyber/todolist-push/daten/goldpreise.json` (GitHub-Cache 5 Min.).
 Prüfung `node goldpreise/test.mjs`; schlägt das Lesen fehl, bleibt der alte Stand stehen und die App fällt auf den Weltmarktpreis zurück.
 Die Schnittstelle der Börse ist nicht offiziell dokumentiert – bricht sie, hier `xetra.mjs` anpassen. Hat nichts mit der Todolist-Push zu tun; keine Secrets.
+
+## Kalender-Abgleich: Aufgaben in die Google Kalender der Kinder (seit 18.12.2026)
+
+`kalender-abgleich.mjs` (Schritt in `push.yml`, jede Minute) trägt Aufgaben mit `kal: true` und Datum ein, ändert sie und
+entfernt Erledigtes und Gelöschtes (`verwaist/`). Logik ohne Netz: `kalender-logik.mjs`, Google-Zugang: `google-kalender.mjs`,
+Test: `node test-kalender.mjs`, Probelauf (nur Zahlen): `node kalender-abgleich.mjs --probe`.
+Einrichtung und Secrets: `GOOGLE-CALENDAR-SETUP.md`.
+
+- Benutzt **dieselben Merker wie die App** (`eventId`, `kalHash`). `kalHash()`, `sollImKalender()` und der Terminaufbau müssen
+  mit `..\Todolist\index.html` gleich bleiben – der Test vergleicht beide. Neue Art dort → auch hier in `ART`.
+- Neue Einträge erst nach 60 s (die App des Kindes darf zuerst); Vergangenes wird nicht nachgetragen.
+- Erinnerungen am Termin gelten bei Google nur für das Konto, das sie setzt; das Kind erinnert die Push-Nachricht.
+- Fehler machen den Lauf nicht rot (`continue-on-error`, sonst jede Minute eine Mail): im Protokoll nach „Kalender Kind“ sehen.
+- **Protokoll ist öffentlich:** auch `sende.mjs` gibt seit 18.12.2026 nur noch die Art der Nachricht aus.
