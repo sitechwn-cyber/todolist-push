@@ -33,6 +33,15 @@ jobs:
         if: always()
         env:
           FIREBASE_SERVICE_ACCOUNT_DOENER: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DOENER }}
+      # Aufgaben der Todolist in die Google Kalender der Kinder. continue-on-error: eine
+      # Störung bei Google soll nicht jede Minute eine Fehler-Mail auslösen.
+      - run: node kalender-abgleich.mjs
+        if: always()
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_CALENDAR_SA: ${{ secrets.GOOGLE_CALENDAR_SA }}
+          KINDER_KALENDER: ${{ secrets.KINDER_KALENDER }}
       # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung am Projekt ab.
       # Das erneute „Einschalten“ über die API setzt diese Frist zurück.
       - name: Wachhalten

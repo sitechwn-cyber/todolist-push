@@ -2,42 +2,13 @@
 // Berechtigung lesen, Probetermin eintragen, sofort wieder löschen.
 // Das GitHub-Protokoll ist ÖFFENTLICH: nur „Kind 1/2/3“ ausgeben (Reihenfolge wie im
 // Secret KINDER_KALENDER), nie Namen, Adressen oder Antworttexte von Google.
-import { createSign } from "node:crypto";
+import { secretLesen, kalenderVerbinden } from "./google-kalender.mjs";
 
-const lies = (name) => {
-  try { return JSON.parse((process.env[name] || "").replace(/^\uFEFF/, "").trim()); }
-  catch { console.error(`Secret ${name} fehlt oder ist kein gültiges JSON.`); process.exit(1); }
-};
-const konto = lies("GOOGLE_CALENDAR_SA");
-const kalender = Object.values(lies("KINDER_KALENDER"));
-
-async function zugangHolen() {
-  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
-  const jetzt = Math.floor(Date.now() / 1000);
-  const teil = b64({ alg: "RS256", typ: "JWT" }) + "." + b64({
-    iss: konto.client_email, scope: "https://www.googleapis.com/auth/calendar.events",
-    aud: "https://oauth2.googleapis.com/token", iat: jetzt, exp: jetzt + 600,
-  });
-  const unterschrift = createSign("RSA-SHA256").update(teil).sign(konto.private_key, "base64url");
-  const r = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${teil}.${unterschrift}` }),
-  });
-  if (!r.ok) { console.error(`Anmeldung des Dienstkontos fehlgeschlagen (${r.status}).`); process.exit(1); }
-  return (await r.json()).access_token;
-}
-
-const token = await zugangHolen();
+const kalender = Object.values(secretLesen("KINDER_KALENDER"));
+let api;
+try { api = await kalenderVerbinden(secretLesen("GOOGLE_CALENDAR_SA")); }
+catch (e) { console.error(e.message); process.exit(1); }
 console.log("Dienstkonto angemeldet: ok");
-
-async function api(id, rest, method = "GET", body) {
-  const r = await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(id)}/events${rest}`, {
-    method, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: body && JSON.stringify(body),
-  });
-  const daten = r.status === 204 ? {} : await r.json().catch(() => ({}));
-  return { ok: r.ok, status: r.status, grund: daten.error?.errors?.[0]?.reason || "", daten };
-}
 
 let fehler = 0;
 for (const [i, id] of kalender.entries()) {
