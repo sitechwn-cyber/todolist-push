@@ -138,7 +138,8 @@ const kaputt = {};
 let verschickt = 0;
 for (const n of nachrichten) {
   const ziele = empfaenger(n.an);
-  console.log(`${PROBE ? "PROBE " : ""}${n.titel} | ${n.text} → ${ziele.length} Gerät(e)`);
+  // Das GitHub-Protokoll ist ÖFFENTLICH: dort nur die Art der Nachricht, Klartext nur im lokalen Probelauf.
+  console.log(PROBE ? `PROBE ${n.titel} | ${n.text} → ${ziele.length} Gerät(e)` : `Nachricht (${n.tag.split("-")[0]}) → ${ziele.length} Gerät(e)`);
   if (PROBE) continue;
   for (const z of ziele) {
     try {
@@ -151,7 +152,7 @@ for (const n of nachrichten) {
       verschickt++;
     } catch (e) {
       const code = e.code || e.errorInfo?.code || "";
-      console.warn("  nicht zugestellt:", z.person, code || e.message);
+      console.warn("  nicht zugestellt:", code || "unbekannter Fehler");
       // Gerät gibt es nicht mehr (App gelöscht, Erlaubnis entzogen) → Adresse entfernen
       if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(code)) kaputt[`${z.person}/${z.gid}`] = null;
     }
