@@ -124,3 +124,9 @@ Einrichtung und Secrets: `GOOGLE-CALENDAR-SETUP.md`.
 - Erinnerungen am Termin gelten bei Google nur für das Konto, das sie setzt; das Kind erinnert die Push-Nachricht.
 - Fehler machen den Lauf nicht rot (`continue-on-error`, sonst jede Minute eine Mail): im Protokoll nach „Kalender Kind“ sehen.
 - **Protokoll ist öffentlich:** auch `sende.mjs` gibt seit 18.12.2026 nur noch die Art der Nachricht aus.
+
+## Mini-PC-Wache (seit 28.12.2026)
+
+`mini-pc-wache.mjs` (Ablauf `mini-pc-wache.yml`, alle 30 Min.) warnt aufs Handy, wenn der Mini-PC über 90 Minuten kein Lebenszeichen
+sendet (Sender: `Werkzeuge\NETZ-WAECHTER.ps1`). Test: `node test-mini-pc-wache.mjs`. Secrets `NTFY_KANAL`, `NTFY_LEBENSZEICHEN`;
+läuft nur, wenn die Variable `MINI_PC_WACHE` auf `an` steht. Hat nichts mit der Todolist zu tun.

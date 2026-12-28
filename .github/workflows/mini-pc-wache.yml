@@ -1,0 +1,37 @@
+name: Mini-PC-Wache
+
+# Warnt aufs Handy, wenn der Mini-PC kein Lebenszeichen mehr sendet (mini-pc-wache.mjs).
+# Läuft erst, wenn die Variable MINI_PC_WACHE auf "an" steht. Secrets: NTFY_KANAL, NTFY_LEBENSZEICHEN.
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mini-pc-wache
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write             # für das Wachhalten unten
+
+jobs:
+  pruefen:
+    if: ${{ vars.MINI_PC_WACHE == 'an' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node mini-pc-wache.mjs
+        env:
+          NTFY_KANAL: ${{ secrets.NTFY_KANAL }}
+          NTFY_LEBENSZEICHEN: ${{ secrets.NTFY_LEBENSZEICHEN }}
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung ab; erneutes Einschalten setzt die Frist zurück.
+      - name: Wachhalten
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/mini-pc-wache.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
